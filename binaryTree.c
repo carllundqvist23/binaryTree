@@ -56,6 +56,24 @@ int depth(struct Tree* t){
     }
 }
 
+bool unbalanced(struct Tree* t){
+    if(t == NULL){
+        return false;
+    }
+    if(unbalanced(t->left) || unbalanced(t->right)){
+        return true;
+    }
+    int leftDepth = depth(t->left);
+    int rightDepth = depth(t->right);
+    int difference = rightDepth - leftDepth;
+    if(difference <= 1 && difference >= -1){
+        return false;
+    }
+    else{
+        return true;
+    }
+}
+
 void printInOrder(struct Tree* t){
     if(t == NULL){
         return;
@@ -67,19 +85,23 @@ void printInOrder(struct Tree* t){
 
 struct Tree* createTree(){
     struct Tree* t = NULL;
-    t = addToTree(t, 1);
+    t = addToTree(t, 4);
+    addToTree(t, 2);
+    addToTree(t, 6);
+    addToTree(t, 1);
+    addToTree(t, 5);
     addToTree(t, 7);
-    addToTree(t, 127);
-    addToTree(t, 100);
-    addToTree(t, 15);
-    addToTree(t, 31);
-    addToTree(t, 54);
-    addToTree(t, 76);
-    addToTree(t, 99);
+    addToTree(t, 3);
     return t;
 }
 
 int main(){
     struct Tree* t = createTree();
     printInOrder(t);
+    if(unbalanced(t)){
+        printf("Obalanserat");
+    }
+    else{
+        printf("Balanserat\n");
+    }
 }
