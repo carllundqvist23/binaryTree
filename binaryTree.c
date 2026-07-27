@@ -83,6 +83,15 @@ void printInOrder(struct Tree* t){
     printInOrder(t->right);
 }
 
+void destroyTree(struct Tree* t){
+    if(t == NULL){
+        return;
+    }
+    destroyTree(t->left);
+    destroyTree(t->right);
+    free(t);
+}
+
 struct Tree* createTree(){
     struct Tree* t = NULL;
     t = addToTree(t, 4);
