@@ -6,6 +6,7 @@
 
 struct Tree{
     int data;
+    int height;
     struct Tree *left;
     struct Tree *right;
 };
@@ -13,6 +14,7 @@ struct Tree{
 struct Tree* constructorTree(int value){
     struct Tree* root = malloc(sizeof(struct Tree));
     root->data = value;
+    root->height = 1;
     root->left = NULL;
     root->right = NULL;
 
@@ -24,9 +26,11 @@ struct Tree* addToTree(struct Tree* tree, int value){
         tree = constructorTree(value);
     }
     else if(value < tree->data){
+        tree->height = tree->height + 1;
         tree->left = addToTree(tree->left, value);
     }
     else if(value > tree->data){
+        tree->height = tree->height + 1;
         tree->right = addToTree(tree->right, value);
     }
     return tree;
@@ -52,35 +56,88 @@ int depth(struct Tree* t){
         return 0;
     }
     else{
-        return 1 + max(depth(t->left), depth(t->right));
+        t->height = 1 + max(depth(t->left), depth(t->right));
+        return t->height;
     }
 }
 
-bool unbalanced(struct Tree* t){
-    if(t == NULL){
+bool leftHigherThanRight(struct Tree* left, struct Tree* right){
+    if(left == NULL){
         return false;
     }
-    if(unbalanced(t->left) || unbalanced(t->right)){
+    else if(right == NULL){
         return true;
     }
-    int leftDepth = depth(t->left);
-    int rightDepth = depth(t->right);
-    int difference = rightDepth - leftDepth;
-    if(difference <= 1 && difference >= -1){
-        return false;
-    }
-    else{
-        return true;
-    }
+    return left->height > right->height;
+}
+struct Tree* rotateLeft(struct Tree* t){
+    struct Tree* t2 = t->right;
+    t->right = t->right->left;
+    t2->left = t;
+    return t2;
 }
 
-void printInOrder(struct Tree* t){
+struct Tree * rotateRight(struct Tree * t){
+    struct Tree* t2 = t->left;
+    t->left = t->left->right;
+    t2->right = t;
+    return t2;
+}
+
+void printInTree(struct Tree * t){
     if(t == NULL){
         return;
     }
-    printInOrder(t->left);
-    printf("%d \n", t->data);
-    printInOrder(t->right);
+    printf("%d\n", t->data);
+    printInTree(t->left);
+    printInTree(t->right);
+}
+
+int heightDifference(struct Tree * left, struct Tree * right){
+    int leftHeight;
+    int rightHeight;
+    if(left == NULL){
+        leftHeight = 0;
+    }
+    else{
+        leftHeight = left->height;
+    }
+    if(right == NULL){
+        rightHeight = 0;
+    }
+    else{
+        rightHeight = right->height;
+    }
+    return leftHeight - rightHeight;
+}
+
+struct Tree* balanceTree(struct Tree* t){
+    if(t == NULL){
+        return NULL;
+    }
+    t->left = balanceTree(t->left);
+    t->right = balanceTree(t->right);
+    int heightDiff = heightDifference(t->left, t->right);
+    if(heightDiff > 1){
+        if(leftHigherThanRight(t->left->left, t->left->right)){
+            t = rotateRight(t);
+        }
+        else{
+            t->left = rotateLeft(t->left);
+            t = rotateRight(t);
+        }
+    }
+    else if(heightDiff < -1){
+        if(!leftHigherThanRight(t->right->left, t->right->right)){
+            t = rotateLeft(t);
+        }
+        else{
+            t->right = rotateRight(t->right);
+            t = rotateLeft(t);
+        }
+    }
+    depth(t);
+    return t;
 }
 
 void destroyTree(struct Tree* t){
@@ -92,25 +149,37 @@ void destroyTree(struct Tree* t){
     free(t);
 }
 
+void printInOrder(struct Tree* t){
+    if(t == NULL){
+        return;
+    }
+    printInOrder(t->left);
+    printf("%d \n", t->data);
+    printInOrder(t->right);
+}
+
 struct Tree* createTree(){
     struct Tree* t = NULL;
-    t = addToTree(t, 4);
-    addToTree(t, 2);
-    addToTree(t, 6);
+    t = addToTree(t, -5);
+    addToTree(t, 0);
+    addToTree(t, 9);
+    addToTree(t, 30);
+    addToTree(t, 50);
+    addToTree(t, 100);
+    addToTree(t, 4);
+    addToTree(t, 33);
     addToTree(t, 1);
-    addToTree(t, 5);
-    addToTree(t, 7);
-    addToTree(t, 3);
+    addToTree(t, 16);
+    
     return t;
 }
 
+
+
 int main(){
     struct Tree* t = createTree();
-    printInOrder(t);
-    if(unbalanced(t)){
-        printf("Obalanserat");
-    }
-    else{
-        printf("Balanserat\n");
+    t = balanceTree(t);
+    if(abs(depth(t->left) - depth(t->right)) <= 1){
+        printf("Balanced");
     }
 }
