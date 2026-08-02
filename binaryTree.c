@@ -26,29 +26,27 @@ struct Tree* addToTree(struct Tree* tree, int value){
         tree = constructorTree(value);
     }
     else if(value < tree->data){
-        tree->height = tree->height + 1;
         tree->left = addToTree(tree->left, value);
     }
     else if(value > tree->data){
-        tree->height = tree->height + 1;
         tree->right = addToTree(tree->right, value);
     }
     return tree;
 }
 
-bool contains(struct Tree* tree, int value){
-    if(tree == NULL){
-        return false;
+bool contains(const struct Tree* tree, int value){
+    while(tree != NULL){
+        if(value < tree->data){
+            tree = tree->left;
+        }
+        else if(value > tree->data){
+            tree = tree->right;
+        }
+        else{
+            return true;
+        }
     }
-    else if(value == tree->data){
-        return true;
-    }
-    else if(value < tree->data){
-        return contains(tree->left, value);
-    }
-    else{
-        return contains(tree->right, value);
-    }    
+    return false; 
 }
 
 int depth(struct Tree* t){
@@ -70,10 +68,28 @@ bool leftHigherThanRight(struct Tree* left, struct Tree* right){
     }
     return left->height > right->height;
 }
+
+int heightHelpFunction(struct Tree * t){
+    if(t == NULL){
+        return 0;
+    }
+    else{
+        return t->height;
+    }
+}
+
+struct Tree* updateHeight(struct Tree* t){
+    t->height = 1 + max(heightHelpFunction(t->left), heightHelpFunction(t->right));
+    return t;
+}
+
+
 struct Tree* rotateLeft(struct Tree* t){
     struct Tree* t2 = t->right;
     t->right = t->right->left;
     t2->left = t;
+    t = updateHeight(t);
+    t2 = updateHeight(t2);
     return t2;
 }
 
@@ -81,6 +97,8 @@ struct Tree * rotateRight(struct Tree * t){
     struct Tree* t2 = t->left;
     t->left = t->left->right;
     t2->right = t;
+    t = updateHeight(t);
+    t2 = updateHeight(t2);
     return t2;
 }
 
@@ -136,7 +154,6 @@ struct Tree* balanceTree(struct Tree* t){
             t = rotateLeft(t);
         }
     }
-    depth(t);
     return t;
 }
 
@@ -178,8 +195,9 @@ struct Tree* createTree(){
 
 int main(){
     struct Tree* t = createTree();
+    depth(t);
     t = balanceTree(t);
     if(abs(depth(t->left) - depth(t->right)) <= 1){
-        printf("Balanced");
+        printf("Balanced\n");
     }
 }
